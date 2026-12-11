@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau;
 
 import com.hollingsworth.arsnouveau.common.compat.ae2.ArsAE2;
 import com.hollingsworth.arsnouveau.common.compat.ae2.client.ArsAE2Client;
+import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.util.ArsBlockEntityIndexes;
 import com.hollingsworth.arsnouveau.api.registry.*;
 import com.hollingsworth.arsnouveau.api.event.EventQueue;
@@ -164,5 +165,6 @@ public class ArsNouveau {
         Pathfinding.shutdown();
         EventQueue.getServerInstance().clear();
         EventQueue.getClientQueue().clear();
+        ANFakePlayer.clearOnServerStop();
     }
 }

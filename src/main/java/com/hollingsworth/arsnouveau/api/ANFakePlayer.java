@@ -21,9 +21,6 @@ import java.util.UUID;
 // https://github.com/Creators-of-Create/Create/blob/mc1.15/dev/src/main/java/com/simibubi/create/content/contraptions/components/deployer/DeployerFakePlayer.java#L57
 public class ANFakePlayer extends FakePlayer {
 
-    private static final Connection NETWORK_MANAGER = new Connection(PacketFlow.CLIENTBOUND);
-
-
     public static final GameProfile PROFILE =
             new GameProfile(UUID.fromString("7400926d-1007-4e53-880f-b43e67f2bf29"), "Ars_Nouveau");
 
@@ -50,6 +47,10 @@ public class ANFakePlayer extends FakePlayer {
         return FAKE_PLAYER.get();
     }
 
+    public static void clearOnServerStop() {
+        FAKE_PLAYER = null;
+    }
+
 
     @Override
     public OptionalInt openMenu(MenuProvider container) {
@@ -63,7 +64,7 @@ public class ANFakePlayer extends FakePlayer {
 
     private static class FakePlayNetHandler extends ServerGamePacketListenerImpl {
         public FakePlayNetHandler(MinecraftServer server, ServerPlayer playerIn) {
-            super(server, NETWORK_MANAGER, playerIn);
+            super(server, new Connection(PacketFlow.CLIENTBOUND), playerIn);
         }
 
         @Override
