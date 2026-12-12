@@ -66,7 +66,7 @@ public class EffectInteract extends AbstractEffect {
     }
 
     public InteractionHand getHand(Player player) {
-        return player instanceof ANFakePlayer ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        return player instanceof FakePlayer ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
     public boolean handleBucket(ItemStack item, BucketItem bucket, Player player, BlockState state, Level world, BlockPos pos, BlockHitResult rayTraceResult, InteractionHand hand) {
@@ -195,7 +195,7 @@ public class EffectInteract extends AbstractEffect {
 
     public FakePlayer setupFakeInventory(SpellContext context, Level level){
         InventoryManager manager = context.getCaster().getInvManager();
-        ANFakePlayer player = ANFakePlayer.getPlayer((ServerLevel) level);
+        FakePlayer player = ANFakePlayer.getPlayer((ServerLevel) level);
         player.inventory.clearContent();
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
