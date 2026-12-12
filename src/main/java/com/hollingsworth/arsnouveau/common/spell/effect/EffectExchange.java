@@ -56,7 +56,7 @@ public class EffectExchange extends AbstractEffect {
     public void onResolveBlock(BlockHitResult result, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         List<BlockPos> posList = SpellUtil.calcAOEBlocks(shooter, result.getBlockPos(), result, spellStats.getAoeMultiplier(), spellStats.getBuffCount(AugmentPierce.INSTANCE));
         BlockState origState = world.getBlockState(result.getBlockPos());
-        ANFakePlayer fakePlayer = ANFakePlayer.getPlayer((ServerLevel) world);
+        var fakePlayer = ANFakePlayer.getPlayer((ServerLevel) world);
         Block firstBlock = null;
         InventoryManager manager = spellContext.getCaster().getInvManager();
         for (BlockPos pos1 : posList) {

@@ -35,7 +35,7 @@ public class EffectPhantomBlock extends AbstractEffect {
 
     @Override
     public void onResolveBlock(BlockHitResult rayTraceResult, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
-        ANFakePlayer fakePlayer = ANFakePlayer.getPlayer((ServerLevel) world);
+        var fakePlayer = ANFakePlayer.getPlayer((ServerLevel) world);
         for (BlockPos pos : SpellUtil.calcAOEBlocks(shooter, rayTraceResult.getBlockPos(), rayTraceResult, spellStats)) {
             pos = rayTraceResult.isInside() ? pos : pos.relative((rayTraceResult).getDirection());
             if(!world.isInWorldBounds(pos))
