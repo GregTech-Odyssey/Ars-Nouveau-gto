@@ -97,10 +97,12 @@ public class EventQueue {
         var it = levelEvents.reference2ObjectEntrySet().fastIterator();
         while (it.hasNext()) {
             var entry = it.next();
-            if (entry.getKey().level() != level) continue;
+            var event = entry.getKey();
+            if (event.level() != level) continue;
+            var task = entry.getValue();
             it.remove();
-            entry.getValue().cancel();
-            entry.getKey().onServerStopping();
+            task.cancel();
+            event.onServerStopping();
         }
     }
 
