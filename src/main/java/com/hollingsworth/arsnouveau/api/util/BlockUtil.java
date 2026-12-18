@@ -323,11 +323,16 @@ public class BlockUtil {
     public static boolean breakExtraBlock(ServerLevel world, BlockPos pos, ItemStack mainhand, @Nullable UUID source, boolean bypassToolCheck) {
         BlockState blockstate = world.getBlockState(pos);
         FakePlayer player;
-        if (source != null) {
-            player = FakePlayerFactory.get(world, new GameProfile(source, UsernameCache.getLastKnownUsername(source)));
+        if (source == null) {
+            player = FakePlayerFactory.getMinecraft(world);
+        } else if (source.equals(ANFakePlayer.PROFILE.getId())) {
+            player = FakePlayerFactory.get(world, ANFakePlayer.PROFILE);
+        } else {
             Player realPlayer = world.getPlayerByUUID(source);
+            String name = realPlayer != null ? realPlayer.getGameProfile().getName() : UsernameCache.getLastKnownUsername(source);
+            player = FakePlayerFactory.get(world, new GameProfile(source, name != null ? name : "[ArsNouveau]"));
             if (realPlayer != null) player.setPos(realPlayer.position());
-        } else player = FakePlayerFactory.getMinecraft(world);
+        }
         player.getInventory().items.set(player.getInventory().selected, mainhand);
         //player.setPos(pos.getX(), pos.getY(), pos.getZ());
 
