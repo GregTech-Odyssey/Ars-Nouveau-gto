@@ -160,10 +160,13 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
             }
             return entity;
         }
+        if (!entity.canChangeDimensions() || entity.isRemoved() || !(targetWorld instanceof ServerLevel destWorld)) {
+            return null;
+        }
         Vec3 destination = new Vec3(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
         //Note: We grab the passengers here instead of in placeEntity as changeDimension starts by removing any passengers
         List<Entity> passengers = entity.getPassengers();
-        return entity.changeDimension((ServerLevel) targetWorld, new ITeleporter() {
+        return entity.changeDimension(destWorld, new ITeleporter() {
             @Override
             public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel destWorld, float yaw, Function<Boolean, Entity> repositionEntity) {
                 Entity repositionedEntity = repositionEntity.apply(false);
@@ -178,7 +181,9 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
 
             @Override
             public PortalInfo getPortalInfo(Entity entity, ServerLevel destWorld, Function<ServerLevel, PortalInfo> defaultPortalInfo) {
-                return new PortalInfo(destination, entity.getDeltaMovement(), rotationVec.y, rotationVec.x);
+                float yaw = rotationVec != null ? rotationVec.y : entity.getYRot();
+                float pitch = rotationVec != null ? rotationVec.x : entity.getXRot();
+                return new PortalInfo(destination, entity.getDeltaMovement(), yaw, pitch);
             }
 
             @Override
