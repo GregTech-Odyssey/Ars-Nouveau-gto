@@ -326,58 +326,62 @@ public class BlockUtil {
         if (source == null) {
             player = FakePlayerFactory.getMinecraft(world);
         } else if (source.equals(ANFakePlayer.PROFILE.getId())) {
-            player = FakePlayerFactory.get(world, ANFakePlayer.PROFILE);
+            player = ANFakePlayer.getPlayer(world);
         } else {
             Player realPlayer = world.getPlayerByUUID(source);
             String name = realPlayer != null ? realPlayer.getGameProfile().getName() : UsernameCache.getLastKnownUsername(source);
             player = FakePlayerFactory.get(world, new GameProfile(source, name != null ? name : "[ArsNouveau]"));
             if (realPlayer != null) player.setPos(realPlayer.position());
         }
-        player.getInventory().items.set(player.getInventory().selected, mainhand);
-        //player.setPos(pos.getX(), pos.getY(), pos.getZ());
-
-        if (blockstate.getDestroySpeed(world, pos) < 0 || (!blockstate.canHarvestBlock(world, pos, player) && !bypassToolCheck)){
-            return false;
-        }
-
-        GameType type = player.getAbilities().instabuild ? GameType.CREATIVE : GameType.SURVIVAL;
-        int exp = net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(world, type, player, pos);
-        if (exp == -1) {
-            return false;
-        } else {
-            BlockEntity tileentity = world.getBlockEntity(pos);
-            Block block = blockstate.getBlock();
-            if ((block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock) && !player.canUseGameMasterBlocks()) {
-                world.sendBlockUpdated(pos, blockstate, blockstate, 3);
+        int selected = player.getInventory().selected;
+        ItemStack previous = player.getInventory().items.get(selected);
+        player.getInventory().items.set(selected, mainhand);
+        try {
+            if (blockstate.getDestroySpeed(world, pos) < 0 || (!blockstate.canHarvestBlock(world, pos, player) && !bypassToolCheck)){
                 return false;
-            } else if (player.getMainHandItem().onBlockStartBreak(pos, player)) {
-                return false;
-            } else if (player.blockActionRestricted(world, pos, type)) {
+            }
+
+            GameType type = player.getAbilities().instabuild ? GameType.CREATIVE : GameType.SURVIVAL;
+            int exp = net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(world, type, player, pos);
+            if (exp == -1) {
                 return false;
             } else {
-                if (player.getAbilities().instabuild) {
-                    removeBlock(world, player, pos, false);
-                    return true;
+                BlockEntity tileentity = world.getBlockEntity(pos);
+                Block block = blockstate.getBlock();
+                if ((block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock) && !player.canUseGameMasterBlocks()) {
+                    world.sendBlockUpdated(pos, blockstate, blockstate, 3);
+                    return false;
+                } else if (player.getMainHandItem().onBlockStartBreak(pos, player)) {
+                    return false;
+                } else if (player.blockActionRestricted(world, pos, type)) {
+                    return false;
                 } else {
-                    ItemStack copyMain = mainhand.copy();
-                    boolean canHarvest = blockstate.canHarvestBlock(world, pos, player) || bypassToolCheck;
-                    mainhand.mineBlock(world, blockstate, pos, player);
-                    if (mainhand.isEmpty() && !copyMain.isEmpty()){
-                        net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player, copyMain, InteractionHand.MAIN_HAND);
-                    }
-                    boolean removed = removeBlock(world, player, pos, canHarvest);
+                    if (player.getAbilities().instabuild) {
+                        removeBlock(world, player, pos, false);
+                        return true;
+                    } else {
+                        ItemStack copyMain = mainhand.copy();
+                        boolean canHarvest = blockstate.canHarvestBlock(world, pos, player) || bypassToolCheck;
+                        mainhand.mineBlock(world, blockstate, pos, player);
+                        if (mainhand.isEmpty() && !copyMain.isEmpty()){
+                            net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player, copyMain, InteractionHand.MAIN_HAND);
+                        }
+                        boolean removed = removeBlock(world, player, pos, canHarvest);
 
-                    if (removed && canHarvest) {
-                        block.playerDestroy(world, player, pos, blockstate, tileentity, copyMain);
-                    }
+                        if (removed && canHarvest) {
+                            block.playerDestroy(world, player, pos, blockstate, tileentity, copyMain);
+                        }
 
-                    if (removed && exp > 0){
-                        blockstate.getBlock().popExperience(world, pos, exp);
-                    }
+                        if (removed && exp > 0){
+                            blockstate.getBlock().popExperience(world, pos, exp);
+                        }
 
-                    return true;
+                        return true;
+                    }
                 }
             }
+        } finally {
+            player.getInventory().items.set(selected, previous);
         }
     }
 

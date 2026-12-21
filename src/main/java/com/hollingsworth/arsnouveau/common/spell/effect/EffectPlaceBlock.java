@@ -67,8 +67,14 @@ public class EffectPlaceBlock extends AbstractEffect {
 
     public static InteractionResult attemptPlace(Level world, ItemStack stack, BlockItem item, BlockHitResult result, Player fakePlayer) {
         fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        BlockPlaceContext context = new BlockPlaceContext(fakePlayer, InteractionHand.MAIN_HAND, stack, result);
-        return item.place(context);
+        try {
+            BlockPlaceContext context = new BlockPlaceContext(fakePlayer, InteractionHand.MAIN_HAND, stack, result);
+            return item.place(context);
+        } finally {
+            if (fakePlayer instanceof FakePlayer) {
+                fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+        }
     }
 
     @Override

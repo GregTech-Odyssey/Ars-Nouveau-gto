@@ -14,6 +14,7 @@ import com.hollingsworth.arsnouveau.common.entity.pathfinding.FMLEventHandler;
 import com.hollingsworth.arsnouveau.common.entity.pathfinding.Pathfinding;
 import com.hollingsworth.arsnouveau.common.items.RitualTablet;
 import com.hollingsworth.arsnouveau.common.network.Networking;
+import com.hollingsworth.arsnouveau.common.potions.FlightEffect;
 import com.hollingsworth.arsnouveau.common.world.Terrablender;
 import com.hollingsworth.arsnouveau.setup.ModSetup;
 import com.hollingsworth.arsnouveau.setup.config.ANModConfig;
@@ -100,6 +101,7 @@ public class ArsNouveau {
         APIRegistry.postInit();
         Networking.registerMessages();
         event.enqueueWork(ModPotions::addRecipes);
+        event.enqueueWork(FlightEffect::initCreativeFlightAttribute);
         event.enqueueWork(ModEntities::registerPlacements);
         if (terrablenderLoaded && Config.ARCHWOOD_FOREST_WEIGHT.get() > 0) {
             event.enqueueWork(Terrablender::registerBiomes);

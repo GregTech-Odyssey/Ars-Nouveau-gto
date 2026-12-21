@@ -56,11 +56,12 @@ public class EffectInteract extends AbstractEffect {
         if (!isRealPlayer(shooter)) {
             InventoryManager manager = spellContext.getCaster().getInvManager();
             player = setupFakeInventory(spellContext, world);
-            useOnEntity(player, spellStats, e);
-            for(ItemStack i : player.inventory.items){
-                manager.insertOrDrop(i, world, e.blockPosition());
+            try {
+                useOnEntity(player, spellStats, e);
+            } finally {
+                returnFakeInventory(player, manager, world, e.blockPosition());
             }
-        }else {
+        } else {
             useOnEntity(player, spellStats, e);
         }
     }
@@ -180,17 +181,27 @@ public class EffectInteract extends AbstractEffect {
         if(isRealPlayer(shooter)){
             Player user = player;
             RemoteMenuAccess.interact(user, world, blockPos, () -> useOnBlock(user, spellStats, blockPos, blockState, world, rayTraceResult));
-        }else{
+        } else {
             InventoryManager manager = spellContext.getCaster().getInvManager();
             player = setupFakeInventory(spellContext, world);
-            useOnBlock(player, spellStats, blockPos, blockState, world, rayTraceResult);
-            for(ItemStack i : player.inventory.items){
-                manager.insertOrDrop(i, world, rayTraceResult.getBlockPos());
-            }
-            for(ItemStack i : player.inventory.offhand){
-                manager.insertOrDrop(i, world, rayTraceResult.getBlockPos());
+            try {
+                useOnBlock(player, spellStats, blockPos, blockState, world, rayTraceResult);
+            } finally {
+                returnFakeInventory(player, manager, world, rayTraceResult.getBlockPos());
             }
         }
+    }
+
+    private static void returnFakeInventory(Player player, InventoryManager manager, Level world, BlockPos dropPos) {
+        for (ItemStack i : player.inventory.items) {
+            if (!i.isEmpty()) manager.insertOrDrop(i, world, dropPos);
+        }
+        for (ItemStack i : player.inventory.offhand) {
+            if (!i.isEmpty()) manager.insertOrDrop(i, world, dropPos);
+        }
+        player.inventory.clearContent();
+        player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
     }
 
     public FakePlayer setupFakeInventory(SpellContext context, Level level){

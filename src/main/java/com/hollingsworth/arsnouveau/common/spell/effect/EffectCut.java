@@ -76,15 +76,18 @@ public class EffectCut extends AbstractEffect implements IDamageEffect {
     }
 
     public void doStrip(BlockPos p, BlockHitResult rayTraceResult, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver){
+        if (dupeCheck(world, p)) return;
         ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
         applyEnchantments(spellStats, axe);
         Player entity = ANFakePlayer.getPlayer((ServerLevel) world);
         entity.setItemInHand(InteractionHand.MAIN_HAND, axe);
-        // TODO Replace with AN shears
-        if (dupeCheck(world, p)) return;
-        entity.setPos(p.getX(), p.getY(), p.getZ());
-        world.getBlockState(p).use(world, entity, InteractionHand.MAIN_HAND, rayTraceResult);
-        axe.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
+        try {
+            entity.setPos(p.getX(), p.getY(), p.getZ());
+            world.getBlockState(p).use(world, entity, InteractionHand.MAIN_HAND, rayTraceResult);
+            axe.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
+        } finally {
+            entity.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
     }
 
     public void doShear(BlockPos p, BlockHitResult rayTraceResult, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver){
@@ -94,13 +97,16 @@ public class EffectCut extends AbstractEffect implements IDamageEffect {
             List<ItemStack> items = shearable.onSheared(getPlayer(shooter, (ServerLevel) world), shears, world, p, spellStats.getBuffCount(AugmentFortune.INSTANCE));
             items.forEach(i -> world.addFreshEntity(new ItemEntity(world, p.getX(), p.getY(), p.getZ(), i)));
         }
+        if (dupeCheck(world, p)) return;
         Player entity = ANFakePlayer.getPlayer((ServerLevel) world);
         entity.setItemInHand(InteractionHand.MAIN_HAND, shears);
-        // TODO Replace with AN shears
-        if (dupeCheck(world, p)) return;
-        entity.setPos(p.getX(), p.getY(), p.getZ());
-        world.getBlockState(p).use(world, entity, InteractionHand.MAIN_HAND, rayTraceResult);
-        shears.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
+        try {
+            entity.setPos(p.getX(), p.getY(), p.getZ());
+            world.getBlockState(p).use(world, entity, InteractionHand.MAIN_HAND, rayTraceResult);
+            shears.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
+        } finally {
+            entity.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
     }
 
     @Override

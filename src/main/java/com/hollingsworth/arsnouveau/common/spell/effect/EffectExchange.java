@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 
@@ -98,21 +99,27 @@ public class EffectExchange extends AbstractEffect {
         ItemStack tool = LootUtil.getDefaultFakeTool();
         tool.enchant(Enchantments.SILK_TOUCH, 1);
         fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        BlockPlaceContext context = BlockPlaceContext.at(new BlockPlaceContext(new UseOnContext(fakePlayer, InteractionHand.MAIN_HAND, result)), pos1.relative(result.getDirection().getOpposite()), result.getDirection());
-        BlockState placeState = item.getBlock().getStateForPlacement(context);
-        if (placeState != null && placeState.getBlock() == world.getBlockState(pos1).getBlock())
-            return;
+        try {
+            BlockPlaceContext context = BlockPlaceContext.at(new BlockPlaceContext(new UseOnContext(fakePlayer, InteractionHand.MAIN_HAND, result)), pos1.relative(result.getDirection().getOpposite()), result.getDirection());
+            BlockState placeState = item.getBlock().getStateForPlacement(context);
+            if (placeState != null && placeState.getBlock() == world.getBlockState(pos1).getBlock())
+                return;
 
-        if (!BlockUtil.breakExtraBlock((ServerLevel) world, pos1, tool, shooter.getUUID(), true)) {
-            return;
+            if (!BlockUtil.breakExtraBlock((ServerLevel) world, pos1, tool, shooter.getUUID(), true)) {
+                return;
+            }
+            if (placeState == null)
+                return;
+            world.setBlock(pos1, placeState, 3);
+            item.getBlock().setPlacedBy(world, pos1, placeState, shooter, stack);
+            BlockItem.updateCustomBlockEntityTag(world, shooter instanceof Player player ? player : fakePlayer, pos1, stack);
+            stack.shrink(1);
+            ShapersFocus.tryPropagateBlockSpell(new BlockHitResult(new Vec3(pos1.getX(), pos1.getY(), pos1.getZ()), result.getDirection(), pos1, false), world, shooter, spellContext, resolver);
+        } finally {
+            if (fakePlayer instanceof FakePlayer) {
+                fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
         }
-        if (placeState == null)
-            return;
-        world.setBlock(pos1, placeState, 3);
-        item.getBlock().setPlacedBy(world, pos1, placeState, shooter, stack);
-        BlockItem.updateCustomBlockEntityTag(world, shooter instanceof Player player ? player : fakePlayer, pos1, stack);
-        stack.shrink(1);
-        ShapersFocus.tryPropagateBlockSpell(new BlockHitResult(new Vec3(pos1.getX(), pos1.getY(), pos1.getZ()), result.getDirection(), pos1, false), world, shooter, spellContext, resolver);
     }
 
 
