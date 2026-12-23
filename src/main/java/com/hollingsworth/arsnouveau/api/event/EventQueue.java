@@ -3,7 +3,7 @@ package com.hollingsworth.arsnouveau.api.event;
 import appeng.hooks.ticking.TickHandler;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.suried.gtoutils.schedule.Cadence;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
 import net.minecraft.world.level.Level;
@@ -60,7 +60,7 @@ public class EventQueue {
             events.add(event);
             return;
         }
-        Task task = Schedulers.of(level).repeat(Cadence.EVERY_TICK, event, level.isClientSide ? CLIENT_TICK : SERVER_TICK, expired);
+        Task task = SchedulerRegistry.of(level).repeat(Cadence.EVERY_TICK, event, level.isClientSide ? CLIENT_TICK : SERVER_TICK, expired);
         if (task.isActive()) levelEvents.put(event, task);
     }
 

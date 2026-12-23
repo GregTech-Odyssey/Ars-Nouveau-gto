@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.common.entity.debug.DebugEvent;
 import com.hollingsworth.arsnouveau.common.entity.goal.carbuncle.StarbyTransportBehavior;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
-import com.suried.gtoutils.spatial.LevelSections;
+import com.suried.gtoutils.spatial.LevelSectionScanner;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -54,7 +54,7 @@ public class HarvestBerryState extends TravelToPosState{
 
     public static BlockPos getNearbyManaBerry(Level world, Starbuncle entity) {
         List<BlockPos> posList = new ArrayList<>();
-        LevelSections.withinManhattan(world, entity.blockPosition(), 10, 3, 10,
+        LevelSectionScanner.withinManhattan(world, entity.blockPosition(), 10, 3, 10,
                 state -> state.getBlock() instanceof SourceBerryBush && state.getValue(AGE) > 1, Integer.MAX_VALUE, posList);
         return posList.isEmpty() ? null : posList.get(world.random.nextInt(posList.size()));
     }

@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketSyncLitEntities;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.suried.gtoutils.schedule.Cadence;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.MinecraftServer;
@@ -26,7 +26,7 @@ public class LightEvents {
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent e) {
-        Schedulers.server().repeat(Cadence.every(100), e.getServer(), LightEvents::syncLitPlayers, null);
+        SchedulerRegistry.server().repeat(Cadence.every(100), e.getServer(), LightEvents::syncLitPlayers, null);
     }
 
     private static void syncLitPlayers(MinecraftServer server) {

@@ -11,7 +11,7 @@ import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketGetPersistentData;
 import com.hollingsworth.arsnouveau.setup.registry.ModPotions;
-import com.suried.gtoutils.spatial.LevelSections;
+import com.suried.gtoutils.spatial.LevelSectionScanner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -59,7 +59,7 @@ public class ScryEvents {
             Player playerEntity = event.player;
             Level world = playerEntity.level;
             Vec3i scrySize = scryer.getScryingSize();
-            LevelSections.withinManhattan(world, playerEntity.blockPosition(), scrySize.getX(), scrySize.getY(), scrySize.getZ(),
+            LevelSectionScanner.withinManhattan(world, playerEntity.blockPosition(), scrySize.getX(), scrySize.getY(), scrySize.getZ(),
                     state -> !state.isAir() && scryer.mayRevealState(state), (state, p) -> scryer.shouldRevealBlock(state, p, playerEntity),
                     scryer.getScryMax(), scryingPos);
             ClientInfo.scryingPositions = scryingPos;
