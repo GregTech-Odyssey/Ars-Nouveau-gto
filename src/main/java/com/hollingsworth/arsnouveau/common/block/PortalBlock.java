@@ -121,8 +121,8 @@ public class PortalBlock extends TickableModBlock {
     @Override
     public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
         if (worldIn.getBlockEntity(pos) instanceof PortalTile tile) {
-            if(entityIn instanceof Player player) {
-                tile.entityQueue.add(player);
+            if (entityIn instanceof Player player) {
+                if (!worldIn.isClientSide) tile.entityQueue.add(player);
             }else{
                 tile.warp(entityIn);
                 entityIn.fallDistance = 0;

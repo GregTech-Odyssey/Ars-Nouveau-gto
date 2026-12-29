@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 public class MobJarItemRenderer extends FixedGeoItemRenderer<MobJarItem> {
-    private static MobJarTile jarTile;
+
     public MobJarItemRenderer() {
         super(new GenericModel("mob_jar"));
     }
@@ -26,16 +26,19 @@ public class MobJarItemRenderer extends FixedGeoItemRenderer<MobJarItem> {
         }
         super.renderByItem(stack, transformType, pPoseStack, pBuffer, pPackedLight, pPackedOverlay);
 
-        jarTile = new MobJarTile(Minecraft.getInstance().player.getOnPos().above(), BlockRegistry.MOB_JAR.defaultBlockState());
-        Entity entity = MobJarItem.fromItem(stack, Minecraft.getInstance().level);
-        if(entity == null)
-            return;
-        jarTile.setLevel(Minecraft.getInstance().level);
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        Entity entity = MobJarItem.fromItem(stack, mc.level);
+        if (entity == null) return;
+
+        var pos = mc.player.getOnPos().above();
+        var jarTile = new MobJarTile(pos, BlockRegistry.MOB_JAR.defaultBlockState());
+        jarTile.setLevel(mc.level);
         jarTile.cachedEntity = entity;
-        entity.setPos(Minecraft.getInstance().player.getOnPos().getX(), Minecraft.getInstance().player.getOnPos().getY() + 1, Minecraft.getInstance().player.getOnPos().getZ());
+        entity.setPos(pos.getX(), pos.getY(), pos.getZ());
         pPoseStack.pushPose();
         pPoseStack.translate(0, .5, 0);
-        Minecraft.getInstance().getBlockEntityRenderDispatcher().renderItem(jarTile,  pPoseStack, pBuffer, pPackedLight, pPackedOverlay);
+        mc.getBlockEntityRenderDispatcher().renderItem(jarTile, pPoseStack, pBuffer, pPackedLight, pPackedOverlay);
         pPoseStack.popPose();
     }
 }

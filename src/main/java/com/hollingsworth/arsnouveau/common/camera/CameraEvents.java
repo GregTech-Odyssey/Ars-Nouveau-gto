@@ -1,7 +1,6 @@
 package com.hollingsworth.arsnouveau.common.camera;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
-import com.hollingsworth.arsnouveau.api.camera.ICameraMountable;
 import com.hollingsworth.arsnouveau.common.entity.ScryerCamera;
 import com.hollingsworth.arsnouveau.common.util.CameraUtil;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,13 +19,8 @@ public class CameraEvents {
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerLoggedOutEvent event) {
-        ServerPlayer player = (ServerPlayer) event.getEntity();
-
-        if (player.getCamera() instanceof ScryerCamera cam) {
-            if (player.level.getBlockEntity(cam.blockPosition()) instanceof ICameraMountable camBe)
-                camBe.stopViewing();
-
-            cam.discard();
+        if (event.getEntity() instanceof ServerPlayer player && player.getCamera() instanceof ScryerCamera cam) {
+            cam.stopViewing(player);
         }
     }
 

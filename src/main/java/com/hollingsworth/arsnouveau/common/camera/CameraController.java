@@ -23,7 +23,6 @@ import net.minecraftforge.fml.common.Mod;
 public class CameraController {
     public static CameraType previousCameraType;
     public static boolean resetOverlaysAfterDismount = false;
-    private static ClientChunkCache.Storage cameraStorage;
     private static boolean wasUpPressed;
     private static boolean wasDownPressed;
     private static boolean wasLeftPressed;
@@ -86,6 +85,13 @@ public class CameraController {
         }
     }
 
+    public static void restoreCameraType() {
+        if (previousCameraType != null) {
+            Minecraft.getInstance().options.setCameraType(previousCameraType);
+            previousCameraType = null;
+        }
+    }
+
     private static void dismount() {
         Networking.INSTANCE.sendToServer(new PacketDismountCamera());
     }
@@ -134,16 +140,20 @@ public class CameraController {
     }
 
     public static ClientChunkCache.Storage getCameraStorage() {
-        return cameraStorage;
+        var level = Minecraft.getInstance().level;
+        return level == null ? null : ((ANIChunkStorageProvider) level.getChunkSource()).ars_nouveau$getCameraStorage();
     }
 
     public static void setCameraStorage(ClientChunkCache.Storage cameraStorage) {
-        if (cameraStorage != null)
-            CameraController.cameraStorage = cameraStorage;
+        var level = Minecraft.getInstance().level;
+        if (level != null && cameraStorage != null) {
+            ((ANIChunkStorageProvider) level.getChunkSource()).ars_nouveau$setCameraStorage(cameraStorage);
+        }
     }
 
     public static void setRenderPosition(Entity entity) {
         if (entity instanceof ScryerCamera) {
+            var cameraStorage = ((ANIChunkStorageProvider) entity.level().getChunkSource()).ars_nouveau$getCameraStorage();
             SectionPos cameraPos = SectionPos.of(entity);
 
             cameraStorage.viewCenterX = cameraPos.x();
