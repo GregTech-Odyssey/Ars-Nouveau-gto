@@ -7,7 +7,6 @@ import com.hollingsworth.arsnouveau.common.block.ScryerCrystal;
 import com.hollingsworth.arsnouveau.common.block.tile.ScryerCrystalTile;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketSetCameraView;
-import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -167,7 +166,7 @@ public class ScryerCamera extends Entity {
                     || view.player.level() != view.level || view.crystal.isRemoved() || !view.crystal.getBlockPos().equals(blockPosition())) {
                 discardCamera();
             }
-        } else if (this.level.getBlockState(this.blockPosition()).getBlock() != BlockRegistry.SCRYERS_CRYSTAL.get()) {
+        } else {
             discardCamera();
         }
 

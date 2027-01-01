@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.world.ForgeChunkManager;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -103,6 +104,13 @@ public class ArsNouveau {
         event.enqueueWork(ModPotions::addRecipes);
         event.enqueueWork(FlightEffect::initCreativeFlightAttribute);
         event.enqueueWork(ModEntities::registerPlacements);
+        event.enqueueWork(() -> ForgeChunkManager.setForcedChunkLoadingCallback(MODID, (level, tickets) -> {
+            // 本模组的非 ticking 实体票仅由观察水晶会话持有，重启后没有玩家会话可接管。
+            tickets.getEntityTickets().forEach((owner, chunks) -> {
+                var it = chunks.getFirst().iterator();
+                while (it.hasNext()) tickets.removeTicket(owner, it.nextLong(), false);
+            });
+        }));
         if (terrablenderLoaded && Config.ARCHWOOD_FOREST_WEIGHT.get() > 0) {
             event.enqueueWork(Terrablender::registerBiomes);
         }
