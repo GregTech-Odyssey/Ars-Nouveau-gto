@@ -36,6 +36,7 @@ public class PacketSetCameraView {
     public static void onMessage(PacketSetCameraView message, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return;
             Entity entity = mc.level.getEntity(message.id);
             boolean isCamera = entity instanceof ScryerCamera;
 
@@ -43,11 +44,14 @@ public class PacketSetCameraView {
                 mc.setCameraEntity(entity);
 
                 if (isCamera) {
-                    CameraController.previousCameraType = mc.options.getCameraType();
+                    if (CameraController.previousCameraType == null) {
+                        CameraController.previousCameraType = mc.options.getCameraType();
+                    }
                     mc.options.setCameraType(CameraType.FIRST_PERSON);
                     CameraController.setRenderPosition(entity);
-                } else if (CameraController.previousCameraType != null)
-                    mc.options.setCameraType(CameraController.previousCameraType);
+                } else {
+                    CameraController.restoreCameraType();
+                }
 
                 mc.levelRenderer.allChanged();
             }

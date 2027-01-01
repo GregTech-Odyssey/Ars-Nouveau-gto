@@ -1,7 +1,6 @@
 package com.hollingsworth.arsnouveau.common.mixin.camera;
 
 import com.hollingsworth.arsnouveau.common.camera.ANIChunkStorageProvider;
-import com.hollingsworth.arsnouveau.common.camera.CameraController;
 import com.hollingsworth.arsnouveau.common.util.CameraUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
@@ -17,6 +16,7 @@ import net.minecraftforge.event.level.ChunkEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -38,6 +38,19 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
     @Final
     ClientLevel level;
 
+    @Unique
+    private volatile ClientChunkCache.Storage ars_nouveau$cameraStorage;
+
+    @Override
+    public ClientChunkCache.Storage ars_nouveau$getCameraStorage() {
+        return ars_nouveau$cameraStorage;
+    }
+
+    @Override
+    public void ars_nouveau$setCameraStorage(ClientChunkCache.Storage storage) {
+        ars_nouveau$cameraStorage = storage;
+    }
+
     @Shadow
     private static boolean isValidChunk(LevelChunk chunk, int x, int z) {
         throw new IllegalStateException("Shadowing isValidChunk did not work!");
@@ -48,7 +61,7 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
      */
     @Inject(method = "<init>", at = @At(value = "TAIL"))
     public void onInit(ClientLevel level, int viewDistance, CallbackInfo ci) {
-        CameraController.setCameraStorage(ANnewStorage(Math.max(2, viewDistance) + 3));
+        ars_nouveau$cameraStorage = ANnewStorage(Math.max(2, viewDistance) + 3);
     }
 
     /**
@@ -56,7 +69,10 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
      */
     @Inject(method = "updateViewRadius", at = @At(value = "HEAD"))
     public void onUpdateViewRadius(int viewDistance, CallbackInfo ci) {
-        CameraController.setCameraStorage(ANnewStorage(Math.max(2, viewDistance) + 3));
+        var next = ANnewStorage(Math.max(2, viewDistance) + 3);
+        next.viewCenterX = ars_nouveau$cameraStorage.viewCenterX;
+        next.viewCenterZ = ars_nouveau$cameraStorage.viewCenterZ;
+        ars_nouveau$cameraStorage = next;
     }
 
     /**
@@ -64,7 +80,7 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
      */
     @Inject(method = "drop", at = @At(value = "HEAD"))
     public void onDrop(int x, int z, CallbackInfo ci) {
-        ClientChunkCache.Storage cameraStorage = CameraController.getCameraStorage();
+        var cameraStorage = ars_nouveau$cameraStorage;
 
         if (cameraStorage.inRange(x, z)) {
             int i = cameraStorage.getIndex(x, z);
@@ -83,7 +99,7 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
      */
     @Inject(method = "replaceWithPacketData", at = @At(value = "HEAD"), cancellable = true)
     private void onReplace(int x, int z, FriendlyByteBuf buffer, CompoundTag chunkTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> tagOutputConsumer, CallbackInfoReturnable<LevelChunk> callback) {
-        ClientChunkCache.Storage cameraStorage = CameraController.getCameraStorage();
+        var cameraStorage = ars_nouveau$cameraStorage;
 
         if (CameraUtil.isPlayerMountedOnCamera(Minecraft.getInstance().player) && !storage.inRange(x, z) && cameraStorage.inRange(x, z)) {
             int index = cameraStorage.getIndex(x, z);
@@ -108,8 +124,9 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
      */
     @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("TAIL"), cancellable = true)
     private void onGetChunk(int x, int z, ChunkStatus requiredStatus, boolean load, CallbackInfoReturnable<LevelChunk> callback) {
-        if (CameraUtil.isPlayerMountedOnCamera(Minecraft.getInstance().player) && !storage.inRange(x, z) && CameraController.getCameraStorage().inRange(x, z)) {
-            LevelChunk chunk = CameraController.getCameraStorage().getChunk(CameraController.getCameraStorage().getIndex(x, z));
+        var cameraStorage = ars_nouveau$cameraStorage;
+        if (CameraUtil.isPlayerMountedOnCamera(Minecraft.getInstance().player) && !storage.inRange(x, z) && cameraStorage.inRange(x, z)) {
+            LevelChunk chunk = cameraStorage.getChunk(cameraStorage.getIndex(x, z));
 
             if (chunk != null && chunk.getPos().x == x && chunk.getPos().z == z)
                 callback.setReturnValue(chunk);

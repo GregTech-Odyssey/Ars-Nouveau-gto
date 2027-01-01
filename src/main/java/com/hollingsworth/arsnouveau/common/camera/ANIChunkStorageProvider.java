@@ -7,6 +7,10 @@ import net.minecraft.client.multiplayer.ClientChunkCache;
  * Helper interface for creating new Storages, as these are inner classes and have to be created from ClientChunkCaches
  */
 public interface ANIChunkStorageProvider {
+    ClientChunkCache.Storage ars_nouveau$getCameraStorage();
+
+    void ars_nouveau$setCameraStorage(ClientChunkCache.Storage storage);
+
     default ClientChunkCache.Storage ANnewStorage(int viewDistance) {
         if (this instanceof ClientChunkCache cache)
             return cache.new Storage(viewDistance);

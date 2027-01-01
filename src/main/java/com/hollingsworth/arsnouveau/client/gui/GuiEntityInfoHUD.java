@@ -64,7 +64,7 @@ public class GuiEntityInfoHUD {
                     tooltip.add(i.getHoverName());
                 }
             }
-            hovering = result.getEntity();
+            hovering = result.getEntity().getUUID();
         }
 
         if (hovering == null || (lastHovered != null && !lastHovered.equals(hovering))) {
